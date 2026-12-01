@@ -1,0 +1,48 @@
+# Workflow reutilizable para APIs en .NET (por ejemplo DeliFast.API).
+# Uso desde el proyecto:
+#
+#   jobs:
+#     ci:
+#       uses: DieegoF/diegodev-ci/.github/workflows/dotnet-api.yml@v1
+#       with:
+#         dotnet-version: "8.0.x"
+name: dotnet-api
+
+on:
+  workflow_call:
+    inputs:
+      dotnet-version:
+        description: Versión del SDK de .NET
+        type: string
+        default: "8.0.x"
+      working-directory:
+        description: Carpeta donde está la solución (.sln) o el proyecto
+        type: string
+        default: "."
+
+jobs:
+  check:
+    name: Build y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+
+      - name: Instalar
+        run: dotnet restore
+
+      - name: Formato
+        run: dotnet format --verify-no-changes --no-restore || echo "::warning::Hay archivos sin formatear (dotnet format)"
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release -warnaserror:false
+
+      - name: Tests
+        run: dotnet test --no-build --configuration Release --verbosity normal

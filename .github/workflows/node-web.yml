@@ -1,0 +1,73 @@
+# Workflow reutilizable para proyectos web en Node (Vite, React, Express).
+# Cada proyecto lo llama desde su .github/workflows/ci.yml:
+#
+#   jobs:
+#     ci:
+#       uses: DieegoF/diegodev-ci/.github/workflows/node-web.yml@v1
+#
+# Corre los scripts de npm que existan, en este orden: lint → test → build → smoke.
+# Si un proyecto no tiene alguno de esos scripts, ese paso se saltea (y lo avisa).
+name: node-web
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Versión de Node
+        type: string
+        default: "20"
+      working-directory:
+        description: Carpeta del proyecto dentro del repo
+        type: string
+        default: "."
+      require:
+        description: Scripts que el proyecto TIENE que tener (separados por espacio). Si falta uno, el CI falla.
+        type: string
+        default: "build"
+
+jobs:
+  check:
+    name: Lint, tests, build y smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Instalar
+        run: npm ci
+
+      - name: Revisar scripts obligatorios
+        run: |
+          for s in ${{ inputs.require }}; do
+            node -e "process.exit(require('./package.json').scripts?.['$s'] ? 0 : 1)" \
+              || { echo "::error::Falta el script obligatorio \"$s\" en package.json"; exit 1; }
+          done
+
+      - name: Lint
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.lint ? 0 : 1)"; then npm run lint
+          else echo "::warning::Este proyecto no tiene script de lint"; fi
+
+      - name: Tests
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then npm test
+          else echo "::warning::Este proyecto no tiene tests"; fi
+
+      - name: Build
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then npm run build
+          else echo "::warning::Este proyecto no tiene script de build"; fi
+
+      - name: Smoke test
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.smoke ? 0 : 1)"; then npm run smoke
+          else echo "::notice::Sin smoke test"; fi
