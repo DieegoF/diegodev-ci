@@ -24,6 +24,10 @@ on:
         description: Scripts que el proyecto TIENE que tener (separados por espacio). Si falta uno, el CI falla.
         type: string
         default: "build"
+      skip:
+        description: Scripts a NO correr aunque existan (separados por espacio), por ejemplo "test" si es Cypress contra producción
+        type: string
+        default: ""
       timeout-minutes:
         description: Tiempo máximo del CI (subilo si los tests son largos)
         type: number
@@ -36,6 +40,7 @@ jobs:
     timeout-minutes: ${{ inputs.timeout-minutes }}
     defaults:
       run:
+        shell: bash
         working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v4
@@ -58,25 +63,30 @@ jobs:
 
       - name: Lint
         run: |
-          if node -e "process.exit(require('./package.json').scripts?.lint ? 0 : 1)"; then npm run lint
+          if [[ " ${{ inputs.skip }} " == *" lint "* ]]; then echo "::notice::lint salteado por configuración"
+          elif node -e "process.exit(require('./package.json').scripts?.lint ? 0 : 1)"; then npm run lint
           else echo "::warning::Este proyecto no tiene script de lint"; fi
 
       - name: Typecheck
         run: |
-          if node -e "process.exit(require('./package.json').scripts?.typecheck ? 0 : 1)"; then npm run typecheck
+          if [[ " ${{ inputs.skip }} " == *" typecheck "* ]]; then echo "::notice::typecheck salteado por configuración"
+          elif node -e "process.exit(require('./package.json').scripts?.typecheck ? 0 : 1)"; then npm run typecheck
           else echo "::notice::Sin typecheck (proyecto en JavaScript)"; fi
 
       - name: Tests
         run: |
-          if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then npm test
+          if [[ " ${{ inputs.skip }} " == *" test "* ]]; then echo "::notice::test salteado por configuración"
+          elif node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then npm test
           else echo "::warning::Este proyecto no tiene tests"; fi
 
       - name: Build
         run: |
-          if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then npm run build
+          if [[ " ${{ inputs.skip }} " == *" build "* ]]; then echo "::notice::build salteado por configuración"
+          elif node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then npm run build
           else echo "::warning::Este proyecto no tiene script de build"; fi
 
       - name: Smoke test
         run: |
-          if node -e "process.exit(require('./package.json').scripts?.smoke ? 0 : 1)"; then npm run smoke
+          if [[ " ${{ inputs.skip }} " == *" smoke "* ]]; then echo "::notice::smoke salteado por configuración"
+          elif node -e "process.exit(require('./package.json').scripts?.smoke ? 0 : 1)"; then npm run smoke
           else echo "::notice::Sin smoke test"; fi

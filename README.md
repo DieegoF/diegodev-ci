@@ -9,7 +9,7 @@ CI compartido de todos los proyectos de diegodev. Los workflows viven acá una s
 | `node-web.yml` | Webs y apps en Node (Vite, React, Express) | instalar → lint → typecheck → tests → build → smoke |
 | `dotnet-api.yml` | APIs en .NET | restore → formato → build → tests |
 
-`node-web` corre los scripts de npm que el proyecto tenga (`lint`, `typecheck`, `test`, `build`, `smoke`) y avisa cuáles faltan. Con `require` se puede exigir que existan.
+`node-web` corre los scripts de npm que el proyecto tenga (`lint`, `typecheck`, `test`, `build`, `smoke`) y avisa cuáles faltan. Con `require` se puede exigir que existan, con `skip` se saltean (por ejemplo un `test` que corre Cypress contra producción) y con `timeout-minutes` se da más tiempo a suites largas.
 
 ## Cómo sumar un proyecto
 
@@ -32,3 +32,7 @@ rama → PR → CI + vista previa → el agente corrige hasta que el CI esté en
 | Proyecto | Repo | Workflow |
 | --- | --- | --- |
 | Haceme Precio | `DieegoF/haceme-precio` | node-web |
+| Design GR | `DieegoF/design-gr-landing` | node-web |
+| diegodev.com.ar | `DieegoF/diegooo-dev` | node-web (chequeo de sitio estático) |
+| Godiegodev | `DieegoF/goQR` | node-web |
+| DeliFast | `DieegoF/DeliFast.API` | dotnet-api (backend) + node-web (`delivery-front`) |
