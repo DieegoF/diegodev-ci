@@ -24,12 +24,16 @@ on:
         description: Scripts que el proyecto TIENE que tener (separados por espacio). Si falta uno, el CI falla.
         type: string
         default: "build"
+      timeout-minutes:
+        description: Tiempo máximo del CI (subilo si los tests son largos)
+        type: number
+        default: 15
 
 jobs:
   check:
     name: Lint, tests, build y smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
