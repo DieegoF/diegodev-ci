@@ -5,7 +5,7 @@
 #     ci:
 #       uses: DieegoF/diegodev-ci/.github/workflows/node-web.yml@v1
 #
-# Corre los scripts de npm que existan, en este orden: lint → test → build → smoke.
+# Corre los scripts de npm que existan, en este orden: lint → typecheck → test → build → smoke.
 # Si un proyecto no tiene alguno de esos scripts, ese paso se saltea (y lo avisa).
 name: node-web
 
@@ -56,6 +56,11 @@ jobs:
         run: |
           if node -e "process.exit(require('./package.json').scripts?.lint ? 0 : 1)"; then npm run lint
           else echo "::warning::Este proyecto no tiene script de lint"; fi
+
+      - name: Typecheck
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.typecheck ? 0 : 1)"; then npm run typecheck
+          else echo "::notice::Sin typecheck (proyecto en JavaScript)"; fi
 
       - name: Tests
         run: |

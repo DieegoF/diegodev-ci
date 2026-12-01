@@ -6,10 +6,10 @@ CI compartido de todos los proyectos de diegodev. Los workflows viven acá una s
 
 | Workflow | Para qué | Pasos |
 | --- | --- | --- |
-| `node-web.yml` | Webs y apps en Node (Vite, React, Express) | instalar → lint → tests → build → smoke |
+| `node-web.yml` | Webs y apps en Node (Vite, React, Express) | instalar → lint → typecheck → tests → build → smoke |
 | `dotnet-api.yml` | APIs en .NET | restore → formato → build → tests |
 
-`node-web` corre los scripts de npm que el proyecto tenga (`lint`, `test`, `build`, `smoke`) y avisa cuáles faltan. Con `require` se puede exigir que existan.
+`node-web` corre los scripts de npm que el proyecto tenga (`lint`, `typecheck`, `test`, `build`, `smoke`) y avisa cuáles faltan. Con `require` se puede exigir que existan.
 
 ## Cómo sumar un proyecto
 
