@@ -21,7 +21,7 @@ CI compartido de todos los proyectos de diegodev. Los workflows viven acá una s
 
 ## Versiones
 
-Los proyectos usan `@v1`. Los cambios que no rompen nada se mueven al tag `v1`; si un cambio obliga a tocar los proyectos, va a `v2`.
+Los proyectos usan `@v1`, que es la rama `v1` (estable). Se trabaja en `main` y, cuando un cambio está probado, se lleva a `v1`. Si un cambio obliga a tocar los proyectos, va a una rama `v2`.
 
 ## Flujo de trabajo
 
